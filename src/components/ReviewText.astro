@@ -1,0 +1,97 @@
+---
+import '../styles/reveal.css';
+import '../styles/effects/fade.css';
+import '../styles/effects/dissolve.css';
+import '../styles/effects/typewriter.css';
+import '../styles/effects/blur-focus.css';
+import '../styles/effects/scatter.css';
+import '../styles/effects/wave.css';
+import '../styles/reveal-reduced-motion.css';
+import type { EffectName } from '../lib/effects';
+import { buildReveal, type RevealLetter } from '../lib/reveal';
+
+interface Props {
+  id: string;
+  paragraphs: string[];
+  effect: EffectName;
+  seed: string;
+}
+
+const { id, paragraphs, effect, seed } = Astro.props;
+const model = buildReveal(paragraphs, effect, seed);
+const { duration, stagger, total } = model.timing;
+
+const letterStyle = (l: RevealLetter) =>
+  l.x === undefined ? `--i:${l.i}` : `--i:${l.i};--x:${l.x};--y:${l.y};--r:${l.r}`;
+---
+<div
+  id={id}
+  class="reveal"
+  data-effect={effect}
+  data-unit={model.unit}
+  data-total={total}
+  style={`--dur:${duration}ms;--stagger:${stagger}ms;--total:${total}ms`}
+>
+  <div class="sr-only">{paragraphs.map((p) => <p>{p}</p>)}</div>
+  <div class="reveal__anim" aria-hidden="true">
+    {
+      model.paragraphs.map((p) =>
+        model.unit === 'block' ? (
+          <p class="u" style={`--i:${p.i}`}>{p.text}</p>
+        ) : (
+          <p>
+            {p.words.map((w, k) => (
+              <>
+                {k > 0 && ' '}
+                {model.unit === 'word' ? (
+                  <span class="w u" style={`--i:${w.i}`}>{w.text}</span>
+                ) : (
+                  <span class="w">{w.letters!.map((l) => <span class="u" style={letterStyle(l)}>{l.ch}</span>)}</span>
+                )}
+              </>
+            ))}
+          </p>
+        ),
+      )
+    }
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    try {
+      const reveals = document.querySelectorAll('.reveal');
+      const start = (el) => el.classList.add('is-revealing');
+      const replay = (el) => {
+        el.classList.remove('is-revealing');
+        void el.offsetWidth;
+        start(el);
+      };
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              start(entry.target);
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        reveals.forEach((el) => observer.observe(el));
+      } else {
+        reveals.forEach(start);
+      }
+
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-replay]');
+        const target = button && document.getElementById(button.getAttribute('aria-controls'));
+        if (target) replay(target);
+      });
+    } catch (error) {
+      document.documentElement.classList.remove('js');
+      throw error;
+    }
+  })();
+</script>

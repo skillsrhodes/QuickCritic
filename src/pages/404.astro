@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/urls';
+---
+<BaseLayout title="Not found — QuickCritic" description="This page isn't showing here." noindex>
+  <section class="lost">
+    <p class="lost__code" aria-hidden="true">404</p>
+    <h1>This reel is missing</h1>
+    <p>The page you're looking for isn't playing here. It may have been moved, or the link has a typo.</p>
+    <a class="btn" href={withBase()}>Back to all reviews</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+    max-width: 40rem;
+  }
+
+  .lost__code {
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 4rem + 14vw, 14rem);
+    line-height: 0.85;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgb(255 198 92 / 0.5);
+    animation: qc-flicker 3.5s steps(1, end) infinite;
+  }
+
+  .lost h1 {
+    font-size: var(--step-3);
+  }
+
+  .lost p:not(.lost__code) {
+    color: var(--ink-muted);
+  }
+
+  /* An old projector bulb sputtering. */
+  @keyframes qc-flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    4% {
+      opacity: 0.35;
+    }
+    6% {
+      opacity: 1;
+    }
+    9% {
+      opacity: 0.6;
+    }
+    11% {
+      opacity: 1;
+    }
+    60% {
+      opacity: 1;
+    }
+    62% {
+      opacity: 0.45;
+    }
+    63% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lost__code {
+      animation: none;
+    }
+  }
+</style>

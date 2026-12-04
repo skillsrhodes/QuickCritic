@@ -7,7 +7,7 @@ QuickCritic needs a home: a place to post quick, short movie reviews that feel l
 ## What Changes
 
 - Create a static website for publishing short movie reviews, built from content files committed to this repo (no backend, database, or admin UI).
-- Define a review content format (one file per review) with metadata such as movie title, release year, rating, and post date, plus the short review text.
+- Define a review content format (one file per review) with metadata such as movie title, release year, and post date, plus the short review text.
 - Generate a home page that lists reviews newest-first, and a dedicated page per review at a stable, human-readable URL so any review can be linked to directly.
 - Give each review an imaginative CSS-driven reveal animation for its text (e.g. fade-in, dissolve, typewriter, letter scatter-and-assemble, blur-to-focus), selectable per review with a sensible default.
 - Give the site an expressive visual identity powered by CSS animations (transitions, hover effects, entrance motion) that degrades gracefully and respects the reader's reduced-motion preference.
@@ -31,6 +31,6 @@ This is a first slice; the owner has further specifications that will arrive as 
 ## Impact
 
 - New project scaffold at the repo root (static site generator, package manifest, source, and content folders).
-- New dependency on Node.js for building (the published site itself needs no runtime). The local machine currently has Node v22.11; the toolchain will be pinned to a supported LTS.
+- New dependency on Node.js for building (the published site itself needs no runtime). The toolchain will be pinned to Node 26 LTS.
 - New GitHub Actions workflow and GitHub Pages configuration for the repository.
 - No existing code, APIs, or users are affected.

@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ReviewCard from '../components/ReviewCard.astro';
+import { getReviews } from '../lib/content';
+
+const reviews = await getReviews();
+---
+<BaseLayout
+  title="QuickCritic — small bites from the big screen"
+  description="Simple, legible movie reviews that don't require a cinema education to understand."
+>
+  <section class="hero">
+    <div class="marquee">
+      <h1>Now Showing</h1>
+    </div>
+    <p class="hero__lede">Criticism in small bites - for a longer take click on a movie.</p>
+  </section>
+
+  {
+    reviews.length > 0 ? (
+      <ol class="grid" aria-label="Reviews, newest first">
+        {reviews.map((review, index) => (
+          <li>
+            <ReviewCard review={review} index={index} />
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="empty" role="status">
+        <p class="empty__title">Reviews are coming soon</p>
+        <p>The projector is warming up. Check back shortly for the first take.</p>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--space-m);
+    justify-items: start;
+    margin-bottom: var(--space-xl);
+  }
+
+  .marquee {
+    position: relative;
+    padding: var(--space-m) var(--space-l);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #2a1d14, #160f0b);
+    box-shadow: 0 0 60px -12px rgb(255 198 92 / 0.45), inset 0 0 0 2px rgb(255 198 92 / 0.25);
+    animation: qc-marquee-in var(--dur-slow) var(--ease-spring) both;
+  }
+
+  /* Two rings of bulbs blinking out of phase read as chasing lights. */
+  .marquee::before,
+  .marquee::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 5px dotted var(--gold);
+    border-radius: 13px;
+    pointer-events: none;
+    animation: qc-bulbs 1.1s steps(1, end) infinite;
+  }
+
+  .marquee::after {
+    border-color: #fff1cf;
+    animation-delay: -0.55s;
+  }
+
+  .marquee h1 {
+    font-size: var(--step-4);
+    color: var(--gold);
+    text-shadow: 0 0 18px rgb(255 198 92 / 0.6);
+    white-space: nowrap;
+  }
+
+  .hero__lede {
+    max-width: 46ch;
+    color: var(--ink-muted);
+    font-size: var(--step-1);
+    animation: qc-fade-in var(--dur-slow) var(--ease-out) 200ms both;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .empty {
+    padding: var(--space-xl) var(--space-l);
+    border: 2px dashed var(--line);
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--ink-muted);
+  }
+
+  .empty__title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    color: var(--gold);
+    margin-bottom: var(--space-xs);
+  }
+
+  @keyframes qc-bulbs {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes qc-marquee-in {
+    from {
+      opacity: 0;
+      transform: perspective(600px) rotateX(-40deg) scale(0.9);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      animation-name: qc-fade-in;
+    }
+
+    .marquee::before,
+    .marquee::after {
+      animation: none;
+    }
+
+    .marquee::after {
+      display: none;
+    }
+  }
+</style>

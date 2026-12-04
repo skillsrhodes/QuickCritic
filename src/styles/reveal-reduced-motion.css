@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal.is-revealing .u {
+    animation-name: qc-reveal-reduced !important;
+    animation-duration: 200ms !important;
+    animation-delay: 0s !important;
+    animation-timing-function: ease-out !important;
+  }
+
+  .js .reveal.is-revealing .u::after {
+    animation: none !important;
+    display: none;
+  }
+}
+
+@keyframes qc-reveal-reduced {
+  from {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReviewText from '../../components/ReviewText.astro';
+import { getReviews } from '../../lib/content';
+import { formatDate, isoDate, truncate } from '../../lib/format';
+import type { Review } from '../../lib/reviews';
+import { titleTransitionName, withBase } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const reviews = await getReviews();
+  return reviews.map((review) => ({ params: { slug: review.slug }, props: { review } }));
+}
+
+interface Props {
+  review: Review;
+}
+
+const { review } = Astro.props;
+const heading = review.year ? `${review.title} (${review.year})` : review.title;
+---
+<BaseLayout title={`${heading} — QuickCritic`} description={truncate(review.text, 300)} type="article">
+  <article class="review">
+    <a class="back" href={withBase()}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M19 12H5m6-6-6 6 6 6"></path>
+      </svg>
+      All reviews
+    </a>
+
+    <header class="review__header">
+      <h1 style={`view-transition-name:${titleTransitionName(review.slug)}`}>{review.title}</h1>
+      <p class="review__meta">
+        {review.year && <span class="review__year">{review.year}</span>}
+        <span>Posted <time datetime={isoDate(review.date)}>{formatDate(review.date)}</time></span>
+        {review.draft && <span class="chip chip--draft">Draft</span>}
+      </p>
+      <p class="review__short">{review.short}</p>
+    </header>
+
+    <div class="review__stage">
+      <ReviewText id="review-text" paragraphs={review.paragraphs} effect={review.effect} seed={review.slug} />
+    </div>
+
+    <div class="review__actions">
+      <button class="btn" type="button" data-replay aria-controls="review-text">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"></path>
+        </svg>
+        Replay
+      </button>
+      <button class="btn" type="button" data-share data-title={heading}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4m4-4v13"></path>
+        </svg>
+        Share
+      </button>
+      <p class="toast" role="status" data-toast></p>
+    </div>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const toast = document.querySelector('[data-toast]');
+    const show = (message) => {
+      toast.textContent = message;
+      toast.classList.remove('is-visible');
+      void toast.offsetWidth;
+      toast.classList.add('is-visible');
+    };
+
+    const copy = async (text) => {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(field);
+      field.select();
+      const ok = document.execCommand('copy');
+      field.remove();
+      if (!ok) throw new Error('Copy failed');
+    };
+
+    document.querySelectorAll('[data-share]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const url = location.origin + location.pathname;
+        if (typeof navigator.share === 'function') {
+          try {
+            await navigator.share({ title: button.dataset.title, url });
+          } catch (error) {
+            if (error.name !== 'AbortError') show('Could not open sharing');
+          }
+          return;
+        }
+        try {
+          await copy(url);
+          show('Link copied!');
+        } catch {
+          show(`Copy this link: ${url}`);
+        }
+      });
+    });
+  })();
+</script>
+
+<style>
+  .review {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    justify-self: start;
+    min-height: 44px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: var(--step--1);
+  }
+
+  .back svg {
+    width: 1.2em;
+    height: 1.2em;
+    transition: transform var(--dur-med) var(--ease-spring);
+  }
+
+  .back:hover svg,
+  .back:focus-visible svg {
+    transform: translateX(-5px);
+  }
+
+  .review__header {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .review__header h1 {
+    font-size: var(--step-4);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .review__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-m);
+    color: var(--ink-muted);
+  }
+
+  .review__year {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .review__short {
+    font-size: var(--step-1);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .review__short::before {
+    content: '“';
+    color: var(--pink);
+  }
+
+  .review__short::after {
+    content: '”';
+    color: var(--pink);
+  }
+
+  .review__stage {
+    position: relative;
+    padding: var(--space-l) var(--space-m);
+    border-left: 4px solid var(--pink);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: linear-gradient(90deg, rgb(255 107 149 / 0.08), transparent 70%);
+  }
+
+  .review__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .toast {
+    padding: var(--space-xs) var(--space-m);
+    border-radius: 999px;
+    background: var(--teal);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: var(--step--1);
+    opacity: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .toast:empty {
+    display: none;
+  }
+
+  .toast.is-visible {
+    animation: qc-toast 2.8s var(--ease-out) both;
+  }
+
+  @keyframes qc-toast {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.85);
+    }
+    10%,
+    85% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .review {
+      grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+      column-gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .back {
+      grid-column: 1 / -1;
+    }
+
+    .review__header {
+      position: sticky;
+      top: var(--space-l);
+    }
+
+    .review__actions {
+      grid-column: 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back:hover svg,
+    .back:focus-visible svg {
+      transform: none;
+    }
+
+    .toast.is-visible {
+      animation: qc-fade-in 200ms both;
+      opacity: 1;
+    }
+  }
+</style>

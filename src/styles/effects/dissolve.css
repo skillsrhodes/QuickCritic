@@ -1,0 +1,22 @@
+/* Letters materialize in random order, like grain settling into an image. */
+.reveal[data-effect='dissolve'].is-revealing .u {
+  animation-name: qc-reveal-dissolve;
+  animation-timing-function: ease-out;
+}
+
+@keyframes qc-reveal-dissolve {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(1.8);
+  }
+  60% {
+    opacity: 0.85;
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}

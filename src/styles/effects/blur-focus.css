@@ -1,0 +1,20 @@
+/* Each word racks focus from a soft, oversized blur to sharp. */
+.reveal[data-effect='blur-focus'].is-revealing .u {
+  animation-name: qc-reveal-blur-focus;
+}
+
+@keyframes qc-reveal-blur-focus {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(1.4);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}

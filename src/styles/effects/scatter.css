@@ -1,0 +1,19 @@
+/* Letters fly in from scattered, spinning start points and snap into place. */
+.reveal[data-effect='scatter'].is-revealing .u {
+  animation-name: qc-reveal-scatter;
+  animation-timing-function: var(--ease-spring);
+}
+
+@keyframes qc-reveal-scatter {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1em), calc(var(--y) * 1em)) rotate(calc(var(--r) * 1deg)) scale(0.3);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

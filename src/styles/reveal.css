@@ -1,0 +1,29 @@
+.reveal {
+  max-width: var(--measure);
+  font-size: var(--step-1);
+  line-height: 1.7;
+}
+
+.reveal__anim p + p {
+  margin-top: 1em;
+}
+
+.reveal__anim .w,
+.reveal[data-unit='letter'] .u {
+  display: inline-block;
+}
+
+/* Hidden until the reveal starts; only when scripts run, so the text is never lost without them. */
+.js .reveal .u {
+  opacity: 0;
+}
+
+/* Effects end on the unit's resting style, so only the start is filled; holding the end frame
+   lets step easing snap back to hidden on rounding error and keeps every unit on its own layer. */
+.js .reveal.is-revealing .u {
+  opacity: 1;
+  animation-duration: var(--dur);
+  animation-delay: calc(var(--i) * var(--stagger));
+  animation-fill-mode: backwards;
+  animation-timing-function: var(--ease-out);
+}

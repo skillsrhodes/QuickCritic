@@ -7,7 +7,7 @@ Defines the pages readers use to browse and open reviews: the review index and a
 ## ADDED Requirements
 
 ### Requirement: Review index
-The home page SHALL list every published review, newest post date first, showing at least the movie title, release year and rating when present, and the post date. Each entry MUST link to that review's page.
+The home page SHALL list every published review, newest post date first, showing the movie title, release year when present, the post date, and the review's short take. Each entry MUST link to that review's page, where the longer take is shown.
 
 #### Scenario: Index ordering
 - **WHEN** reviews dated 2026-11-01, 2026-12-01, and 2026-10-15 are published
@@ -17,6 +17,10 @@ The home page SHALL list every published review, newest post date first, showing
 - **WHEN** a reader selects an entry on the index
 - **THEN** the reader is taken to that review's page
 
+#### Scenario: Index entry shows the short take
+- **WHEN** a reader views the index
+- **THEN** each entry shows its short take
+
 ### Requirement: Empty index
 When there are no published reviews, the home page SHALL display a friendly message instead of an empty list.
 
@@ -25,11 +29,11 @@ When there are no published reviews, the home page SHALL display a friendly mess
 - **THEN** the home page shows a message indicating that reviews are coming soon
 
 ### Requirement: Individual review page
-Every published review SHALL have its own page showing the movie title, release year and rating when present, the post date, tags when present, and the full review text with its reveal animation, plus a link back to the index.
+Every published review SHALL have its own page showing the movie title, release year when present, the post date, the short take, and the full review text with its reveal animation, plus a link back to the index.
 
 #### Scenario: Viewing a review
 - **WHEN** a reader opens a review's page
-- **THEN** the page shows that review's details and text, and a link back to the index
+- **THEN** the page shows that review's details, short take, and longer take, and a link back to the index
 
 ### Requirement: Stable direct links
 Each review page SHALL be reachable at a stable URL of the form `<site base>/reviews/<slug>/`, which MUST load the review directly when opened from a fresh browser session, a bookmark, or an external link. The URL MUST NOT change when other reviews are added, edited, or removed.

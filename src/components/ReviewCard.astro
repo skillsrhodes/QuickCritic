@@ -1,0 +1,166 @@
+---
+import { formatDate, isoDate } from '../lib/format';
+import type { Review } from '../lib/reviews';
+import { reviewPath, titleTransitionName } from '../lib/urls';
+
+interface Props {
+  review: Review;
+  index: number;
+}
+
+const { review, index } = Astro.props;
+---
+<a class="card" href={reviewPath(review.slug)} style={`--i:${index}`}>
+  <h2 class="card__title" style={`view-transition-name:${titleTransitionName(review.slug)}`}>{review.title}</h2>
+  <p class="card__meta">
+    {review.year && <span class="card__year">{review.year}</span>}
+    <time datetime={isoDate(review.date)}>{formatDate(review.date)}</time>
+    {review.draft && <span class="chip chip--draft">Draft</span>}
+  </p>
+  <p class="card__short">{review.short}</p>
+  <span class="card__cta" aria-hidden="true">
+    Read the longer take
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M5 12h14m-6-6 6 6-6 6"></path>
+    </svg>
+  </span>
+</a>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    height: 100%;
+    min-height: 44px;
+    padding: var(--space-m) var(--space-m) var(--space-l);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    color: var(--ink);
+    overflow: hidden;
+    animation: qc-card-in var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(var(--i) * 90ms);
+    transition:
+      transform var(--dur-med) var(--ease-spring),
+      box-shadow var(--dur-med) var(--ease-out),
+      background-color var(--dur-med),
+      border-color var(--dur-med);
+  }
+
+  /* Spotlight sweep across the card on hover/focus. */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgb(255 198 92 / 0.14) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform var(--dur-slow) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    transform: translateY(-6px) rotate(-0.6deg);
+    background-color: var(--bg-raised-hover);
+    border-color: rgb(255 198 92 / 0.5);
+    box-shadow: var(--glow-gold);
+  }
+
+  .card:hover::before,
+  .card:focus-visible::before {
+    transform: translateX(100%);
+  }
+
+  .card__title {
+    font-size: var(--step-3);
+    color: var(--ink);
+  }
+
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  .card__year {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .card__year::after {
+    content: '·';
+    margin-left: var(--space-xs);
+    color: var(--ink-muted);
+  }
+
+  .card__short {
+    color: var(--ink);
+    font-size: var(--step-1);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .card__short::before {
+    content: '“';
+    color: var(--pink);
+  }
+
+  .card__short::after {
+    content: '”';
+    color: var(--pink);
+  }
+
+  .card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: auto;
+    color: var(--pink);
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .card__cta svg {
+    width: 1.2em;
+    height: 1.2em;
+    transition: transform var(--dur-med) var(--ease-spring);
+  }
+
+  .card:hover .card__cta svg,
+  .card:focus-visible .card__cta svg {
+    transform: translateX(6px);
+  }
+
+  @keyframes qc-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px) scale(0.94) rotate(1.5deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      animation-name: qc-fade-in;
+      animation-duration: 200ms;
+      animation-delay: 0s;
+    }
+
+    .card:hover,
+    .card:focus-visible,
+    .card:hover .card__cta svg,
+    .card:focus-visible .card__cta svg {
+      transform: none;
+    }
+
+    .card::before {
+      display: none;
+    }
+  }
+</style>

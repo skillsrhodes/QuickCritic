@@ -10,7 +10,7 @@ The repository is empty apart from a README (see proposal.md, Why). The owner ch
 
 The requirements live in `specs/` (`review-content`, `review-pages`, `review-animations`, `site-layout`, `site-publishing`). This document only covers how to meet them.
 
-The owner's machine runs Node v22.11. The current Astro release (7.x) requires Node 22.23.4 or later, so local development needs a Node upgrade (see Risks).
+The owner's machine runs Node 26 LTS (v26.14), which satisfies the current Astro release (7.x, requires Node 22.23.4 or later).
 
 ## Goals / Non-Goals
 
@@ -32,7 +32,7 @@ Astro builds content-driven pages to plain HTML, ships zero JavaScript by defaul
 - *Alternatives:* **Plain HTML plus a custom build script** has no dependencies, but we'd have to rebuild Markdown parsing, validation, the dev server, and base-path handling ourselves. **Next.js** ships a React runtime we don't need, and its static export is a secondary mode. **Eleventy** would also work well, but its content validation is less integrated.
 
 ### 2. Reviews as a content collection with schema validation
-Reviews live in `src/content/reviews/<slug>.md`. Frontmatter holds `title`, `date`, `year?`, `rating?`, `tags?`, `effect?`, and `draft?`, and the Markdown body is the review text. A typed schema covers the field rules in `review-content`: required fields, rating in 0.5 steps from 0 to 5, a four-digit year, and `effect` limited to the catalog names. A custom check measures the plain-text body against the 280-character limit and reports the actual length. The slug is the file name (the collection entry id). A build-time check fails on duplicate or non-URL-safe slugs.
+Reviews live in `src/content/reviews/<slug>.md`. Frontmatter holds `title`, `date`, `short`, `year?`, `effect?`, and `draft?`, and the Markdown body is the review text. A typed schema covers the field rules in `review-content`: required fields, a four-digit year, and `effect` limited to the catalog names. A custom check measures the plain-text body against the 1000-character limit and reports the actual length. The slug is the file name (the collection entry id). A build-time check fails on duplicate or non-URL-safe slugs.
 - *Alternative:* **one JSON or YAML file holding all reviews** is easier to parse, but it makes edits and diffs noisier and goes against the one-file-per-review requirement.
 
 ### 3. Reveal effects implemented as CSS classes over pre-split text
@@ -40,7 +40,7 @@ At build time, the review component renders the text twice:
 - A **visually hidden copy** of the full plain text, which screen readers announce.
 - An **`aria-hidden` animated copy**, split into word and letter spans. Each span carries a `--i` index custom property.
 
-Each effect is one CSS file, `effects/<name>.css`. It defines keyframes keyed off `[data-effect="<name>"].is-revealing` and staggers spans with `calc(var(--i) * var(--stagger))`. The `--stagger` value is computed at build time from the text length, so even a 280-character review finishes within the 3-second budget. The catalog is a single exported list, and both the schema and the default-assignment logic import it.
+Each effect is one CSS file, `effects/<name>.css`. It defines keyframes keyed off `[data-effect="<name>"].is-revealing` and staggers spans with `calc(var(--i) * var(--stagger))`. The `--stagger` value is computed at build time from the text length, so even a 1000-character review finishes within the 3-second budget. Each span's own animation duration is fixed, so the stagger is `(3s − duration) / (span count − 1)`, capped at a per-effect maximum so short reviews don't feel sluggish. The catalog is a single exported list, and both the schema and the default-assignment logic import it.
 
 | Effect | Unit | Idea |
 |---|---|---|
@@ -87,8 +87,8 @@ A GitHub Actions workflow on pushes to `main` installs dependencies with the pin
 
 ## Risks / Trade-offs
 
-- [The local Node v22.11 is below Astro's minimum] → Pin Node 24 LTS in `.nvmrc` and `package.json#engines`. CI uses the pinned version. The README tells the owner to upgrade.
-- [Letter-split effects produce many spans] → The 280-character limit caps this at about 300 spans. Only `transform`, `opacity`, and `filter` are animated, so the work stays on the GPU compositor.
+- [Local and CI Node versions could drift] → Pin Node 26 LTS in `.nvmrc` and `package.json#engines`, and have CI read the version from `.nvmrc`.
+- [Letter-split effects produce many spans] → The 1000-character limit caps this at about 1000 spans per page. Only `transform`, `opacity`, and `filter` are animated, so the work stays on the GPU compositor. Span markup is kept compact (only the custom properties each effect needs), which keeps a maximum-length review page well under the 150 KB budget.
 - [`dissolve` and `scatter` use random offsets, so rebuilds could shift the look] → Seed the build-time randomness from the slug, so each review always looks the same.
 - [Cross-document View Transitions are not in every browser] → This is pure progressive enhancement, and navigation still works without it.
 - [Duplicate text (hidden copy plus animated copy) could be double-read or double-indexed] → The animated copy is `aria-hidden`. The meta description and the hidden copy carry the canonical text.

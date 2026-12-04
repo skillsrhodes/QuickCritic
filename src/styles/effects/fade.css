@@ -1,0 +1,12 @@
+/* Paragraphs surface out of the dark one after another. */
+.reveal[data-effect='fade'].is-revealing .u {
+  animation-name: qc-reveal-fade;
+  animation-timing-function: var(--ease-in-out);
+}
+
+@keyframes qc-reveal-fade {
+  from {
+    opacity: 0;
+    filter: blur(3px) brightness(2);
+  }
+}

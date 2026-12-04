@@ -1,0 +1,42 @@
+/* Letters strike onto the page one at a time behind a moving caret. */
+.reveal[data-effect='typewriter'] .reveal__anim {
+  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.reveal[data-effect='typewriter'] .u {
+  position: relative;
+}
+
+.reveal[data-effect='typewriter'].is-revealing .u {
+  animation-name: qc-reveal-type;
+  animation-timing-function: steps(1, end);
+}
+
+.js .reveal[data-effect='typewriter'].is-revealing .u::after {
+  content: '';
+  position: absolute;
+  top: 0.15em;
+  bottom: 0.1em;
+  right: -0.1em;
+  width: 0.12em;
+  background: var(--gold);
+  opacity: 0;
+  animation: qc-reveal-caret calc(var(--stagger) + 1ms) linear calc(var(--i) * var(--stagger) + var(--dur));
+}
+
+@keyframes qc-reveal-type {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes qc-reveal-caret {
+  from,
+  to {
+    opacity: 1;
+  }
+}

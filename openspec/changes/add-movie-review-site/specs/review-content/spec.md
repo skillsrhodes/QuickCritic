@@ -18,21 +18,32 @@ Each review SHALL be authored as a single text file in a dedicated reviews folde
 - **THEN** the review no longer appears in the index and its page is no longer published
 
 ### Requirement: Required review fields
-A review SHALL include a movie title, a post date, and the review text. The build MUST fail with a message naming the file and the missing field when any required field is absent or empty.
+A review SHALL include a movie title, a post date, a short take, and the review text. The build MUST fail with a message naming the file and the missing field when any required field is absent or empty.
 
 #### Scenario: Missing title
 - **WHEN** a review file has no movie title and the site is built
 - **THEN** the build fails and reports the file name and that the title is missing
 
 #### Scenario: Complete review
-- **WHEN** a review file has a title, a valid post date, and non-empty review text
+- **WHEN** a review file has a title, a valid post date, a short take, and non-empty review text
+- **THEN** the build accepts it
+
+### Requirement: Short take length limit
+The short take SHALL be a one-line summary of fewer than 10 words. The build MUST fail when a short take has 10 or more words, reporting the file name and the actual word count.
+
+#### Scenario: Short take too long
+- **WHEN** a review's short take has 12 words
+- **THEN** the build fails and reports the file name and the count of 12 words against the limit
+
+#### Scenario: Short take within the limit
+- **WHEN** a review's short take has 9 words
 - **THEN** the build accepts it
 
 ### Requirement: Optional review fields
-A review MAY include the movie's release year, a list of tags, and a chosen reveal animation. When present, the release year MUST be a four-digit year; otherwise the build MUST fail naming the file and field.
+A review MAY include the movie's release year and a chosen reveal animation. When present, the release year MUST be a four-digit year; otherwise the build MUST fail naming the file and field.
 
 #### Scenario: Optional fields omitted
-- **WHEN** a review file omits year, tags, and animation
+- **WHEN** a review file omits year and animation
 - **THEN** the build accepts it and the review is displayed without those details
 
 ### Requirement: Short review length limit

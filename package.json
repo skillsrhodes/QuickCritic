@@ -1,0 +1,31 @@
+{
+  "name": "quickcritic",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "dev:drafts": "cross-env SHOW_DRAFTS=1 astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:e2e": "node scripts/build-e2e.mjs && playwright test",
+    "check:size": "node scripts/check-size.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "^5.3.0",
+    "@fontsource/libre-baskerville": "^5.3.0",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "cross-env": "^10.1.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,19 @@
+/* Words rise in sequence with a springy overshoot, like a crowd doing the wave. */
+.reveal[data-effect='wave'].is-revealing .u {
+  animation-name: qc-reveal-wave;
+  animation-timing-function: var(--ease-spring);
+}
+
+@keyframes qc-reveal-wave {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em) rotate(8deg);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
