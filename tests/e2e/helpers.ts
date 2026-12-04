@@ -1,15 +1,31 @@
 import type { Page } from '@playwright/test';
 
-export const PUBLISHED = [
-  'mad-max-fury-road-2015',
-  'the-thing-1982',
-  'before-sunrise-1995',
-  'in-the-mood-for-love-2000',
-  'arrival-2016',
-];
-export const DRAFT = 'parasite-2019';
-export const THE_THING_TEXT =
-  'Paranoia, frozen solid. Carpenter turns a research station into a pressure cooker where nobody can trust the face across the table — and the practical effects still crawl under your skin forty years later.';
+/** Published reviews, newest first, matching the index order. */
+export const PUBLISHED = ['behemoth', 'hunger-games-sunrise', 'victorian-psycho-2026'] as const;
+
+export const DRAFT = 'new-review';
+
+export const BEHEMOTH = {
+  slug: 'behemoth',
+  title: 'Behemoth',
+  year: '2026',
+  posted: 'Dec 3, 2026',
+  short: "My God, it's full of stars!",
+  text: 'A beautifully constructed, acted, and directed life lived in light and sound.',
+} as const;
+
+export const HUNGER_GAMES = {
+  slug: 'hunger-games-sunrise',
+  title: 'Hunger Games Sunrise on the Reaping',
+} as const;
+
+export const VICTORIAN = {
+  slug: 'victorian-psycho-2026',
+  title: 'Victorian Psycho',
+  effect: 'scatter',
+  animation: 'qc-reveal-scatter',
+  text: 'It could have been good, but that would have required a much better script',
+} as const;
 
 export const review = (slug: string) => `reviews/${slug}/`;
 

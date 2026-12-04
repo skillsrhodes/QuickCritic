@@ -1,37 +1,37 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { DRAFT, THE_THING_TEXT, review } from './helpers';
+import { BEHEMOTH, DRAFT, review } from './helpers';
 
 test('a direct link loads the review in a fresh session', async ({ browser, baseURL }) => {
   const context = await browser.newContext();
   const page = await context.newPage();
-  const response = await page.goto(new URL(review('the-thing-1982'), baseURL).href);
+  const response = await page.goto(new URL(review(BEHEMOTH.slug), baseURL).href);
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1, name: 'The Thing' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: BEHEMOTH.title })).toBeVisible();
   await context.close();
 });
 
 test('shows the review details and a link back to the index', async ({ page }) => {
-  await page.goto(review('the-thing-1982'));
-  await expect(page.locator('.review__meta')).toContainText('1982');
-  await expect(page.locator('.review__meta time')).toHaveText('Nov 28, 2026');
-  await expect(page.locator('.review__short')).toHaveText('Paranoia, frozen solid, and still terrifying.');
-  await expect(page.locator('#review-text .sr-only')).toHaveText(THE_THING_TEXT);
+  await page.goto(review(BEHEMOTH.slug));
+  await expect(page.locator('.review__meta')).toContainText(BEHEMOTH.year);
+  await expect(page.locator('.review__meta time')).toHaveText(BEHEMOTH.posted);
+  await expect(page.locator('.review__short')).toHaveText(BEHEMOTH.short);
+  await expect(page.locator('#review-text .sr-only')).toHaveText(BEHEMOTH.text);
   await expect(page.getByRole('link', { name: 'All reviews' })).toHaveAttribute('href', '/QuickCritic/');
 });
 
 test('provides link preview metadata', async ({ page }) => {
-  await page.goto(review('the-thing-1982'));
+  await page.goto(review(BEHEMOTH.slug));
   const meta = (selector: string) => page.locator(selector).getAttribute('content');
-  await expect(page).toHaveTitle('The Thing (1982) — QuickCritic');
-  expect(await meta('meta[property="og:title"]')).toContain('The Thing');
-  expect(await meta('meta[property="og:description"]')).toBe(THE_THING_TEXT);
-  expect(await meta('meta[name="description"]')).toBe(THE_THING_TEXT);
-  expect(await meta('meta[property="og:url"]')).toBe('https://skillsrhodes.github.io/QuickCritic/reviews/the-thing-1982/');
+  await expect(page).toHaveTitle('Behemoth (2026) — QuickCritic');
+  expect(await meta('meta[property="og:title"]')).toContain(BEHEMOTH.title);
+  expect(await meta('meta[property="og:description"]')).toBe(BEHEMOTH.text);
+  expect(await meta('meta[name="description"]')).toBe(BEHEMOTH.text);
+  expect(await meta('meta[property="og:url"]')).toBe('https://skillsrhodes.github.io/QuickCritic/reviews/behemoth/');
   expect(await meta('meta[name="twitter:card"]')).toBe('summary');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://skillsrhodes.github.io/QuickCritic/reviews/the-thing-1982/',
+    'https://skillsrhodes.github.io/QuickCritic/reviews/behemoth/',
   );
 });
 
@@ -41,7 +41,7 @@ test.describe('share control', () => {
     await page.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, 'share', { value: undefined, configurable: true });
     });
-    await page.goto(review('the-thing-1982'));
+    await page.goto(review(BEHEMOTH.slug));
     await page.getByRole('button', { name: 'Share' }).click();
     await expect(page.getByRole('status')).toHaveText('Link copied!');
     await expect(page.getByRole('status')).toBeVisible();
@@ -57,10 +57,10 @@ test.describe('share control', () => {
         },
       });
     });
-    await page.goto(review('the-thing-1982'));
+    await page.goto(review(BEHEMOTH.slug));
     await page.getByRole('button', { name: 'Share' }).click();
     const shared = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
-    expect(await shared.jsonValue()).toEqual({ title: 'The Thing (1982)', url: page.url() });
+    expect(await shared.jsonValue()).toEqual({ title: 'Behemoth (2026)', url: page.url() });
   });
 });
 

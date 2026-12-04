@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DRAFT, PUBLISHED, review } from './helpers';
+import { BEHEMOTH, DRAFT, HUNGER_GAMES, PUBLISHED, review, VICTORIAN } from './helpers';
 
 test('lists published reviews newest first', async ({ page }) => {
   await page.goto('./');
@@ -15,17 +15,17 @@ test('lists published reviews newest first', async ({ page }) => {
 
 test('shows title, year, date, and short take on each entry', async ({ page }) => {
   await page.goto('./');
-  const card = page.locator('.card', { hasText: 'The Thing' });
-  await expect(card.getByRole('heading', { name: 'The Thing' })).toBeVisible();
-  await expect(card).toContainText('1982');
-  await expect(card.locator('time')).toHaveText('Nov 28, 2026');
-  await expect(card.locator('.card__short')).toHaveText('Paranoia, frozen solid, and still terrifying.');
+  const card = page.locator('.card', { hasText: BEHEMOTH.title });
+  await expect(card.getByRole('heading', { name: BEHEMOTH.title })).toBeVisible();
+  await expect(card).toContainText(BEHEMOTH.year);
+  await expect(card.locator('time')).toHaveText(BEHEMOTH.posted);
+  await expect(card.locator('.card__short')).toHaveText(BEHEMOTH.short);
   await expect(card).toContainText('Read the longer take');
 });
 
 test('shows a short take on every entry', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.card .card__short')).toHaveCount(5);
+  await expect(page.locator('.card .card__short')).toHaveCount(PUBLISHED.length);
 });
 
 test('shows the tagline', async ({ page }) => {
@@ -42,9 +42,11 @@ test('selecting an entry opens that review', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('./');
-  await page.locator('.card', { hasText: 'Arrival' }).click();
-  await expect(page).toHaveURL(/\/QuickCritic\/reviews\/arrival-2016\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Arrival' })).toBeVisible();
+  const card = page.locator('.card', { hasText: VICTORIAN.title });
+  await card.evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished)));
+  await card.click();
+  await expect(page).toHaveURL(/\/QuickCritic\/reviews\/victorian-psycho-2026\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: VICTORIAN.title })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -72,11 +74,11 @@ test('index entries do not move when reduced motion is requested', async ({ page
 test('index card titles share a view-transition name with their review page', async ({ page }) => {
   await page.goto('./');
   const fromIndex = await page
-    .locator('.card', { hasText: 'The Thing' })
+    .locator('.card', { hasText: HUNGER_GAMES.title })
     .locator('h2')
     .evaluate((el) => getComputedStyle(el).viewTransitionName);
-  await page.goto(review('the-thing-1982'));
+  await page.goto(review(HUNGER_GAMES.slug));
   const onReview = await page.locator('h1').evaluate((el) => getComputedStyle(el).viewTransitionName);
-  expect(fromIndex).toBe('title-the-thing-1982');
+  expect(fromIndex).toBe('title-hunger-games-sunrise');
   expect(onReview).toBe(fromIndex);
 });

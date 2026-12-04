@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { horizontalOverflow, review } from './helpers';
+import { BEHEMOTH, horizontalOverflow, review } from './helpers';
 
 const PAGES = [
   ['index', './'],
-  ['review', review('before-sunrise-1995')],
+  ['review', review(BEHEMOTH.slug)],
   ['not-found', review('does-not-exist')],
 ] as const;
 
@@ -36,7 +36,7 @@ for (const width of [320, 768, 1440]) {
 
 test('review text keeps a comfortable line length on wide screens', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(review('before-sunrise-1995'));
+  await page.goto(review(BEHEMOTH.slug));
   const { width, fontSize } = await page
     .locator('#review-text')
     .evaluate((el) => ({ width: el.getBoundingClientRect().width, fontSize: parseFloat(getComputedStyle(el).fontSize) }));
@@ -53,7 +53,7 @@ test('type scales fluidly between phone and desktop', async ({ page }) => {
 });
 
 test('every focusable control shows a visible focus indicator', async ({ page }) => {
-  await page.goto(review('the-thing-1982'));
+  await page.goto(review(BEHEMOTH.slug));
   const outlines: string[] = [];
   for (let k = 0; k < 5; k++) {
     await page.keyboard.press('Tab');
