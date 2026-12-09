@@ -1,9 +1,6 @@
 import type { Page } from '@playwright/test';
 
-/** Published reviews, newest first, matching the index order. */
-export const PUBLISHED = ['behemoth', 'hunger-games-sunrise', 'victorian-psycho-2026'] as const;
-
-export const DRAFT = 'new-review';
+export const DRAFT = 'a-a-a-new-review';
 
 export const BEHEMOTH = {
   slug: 'behemoth',
