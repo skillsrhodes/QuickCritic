@@ -29,11 +29,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Unit tests
-        run: npm test
+      - name: Install ffmpeg
+        run: node node_modules/ffmpeg-static/install.js
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
+
+      - name: Unit tests
+        run: npm test
 
       - name: End-to-end tests
         run: npm run test:e2e

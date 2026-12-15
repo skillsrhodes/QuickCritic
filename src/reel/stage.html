@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <title>QuickCritic reel</title>
+    <link rel="stylesheet" href="../styles/reveal.css" />
+    <link rel="stylesheet" href="../styles/effects/fade.css" />
+    <link rel="stylesheet" href="../styles/effects/dissolve.css" />
+    <link rel="stylesheet" href="../styles/effects/typewriter.css" />
+    <link rel="stylesheet" href="../styles/effects/blur-focus.css" />
+    <link rel="stylesheet" href="../styles/effects/scatter.css" />
+    <link rel="stylesheet" href="../styles/effects/wave.css" />
+    <link rel="stylesheet" href="./stage.css" />
+  </head>
+  <body>
+    <main id="stage" data-scene="title">
+      <div class="title">
+        <h1 id="title"></h1>
+        <p class="year" id="year" hidden></p>
+      </div>
+      <div class="take">
+        <div id="reveal" class="reveal" data-effect="fade" data-unit="block">
+          <div class="reveal__anim"></div>
+        </div>
+      </div>
+      <div class="close">
+        <p class="brand">QuickCritic</p>
+        <p class="link" id="permalink"></p>
+      </div>
+    </main>
+    <script>
+      function seek(playheadMs) {
+        const reveal = document.getElementById('reveal');
+        reveal.classList.remove('is-revealing');
+        void reveal.offsetWidth;
+        reveal.classList.add('is-revealing');
+        for (const animation of reveal.getAnimations({ subtree: true })) {
+          animation.pause();
+          animation.currentTime = playheadMs;
+        }
+      }
+
+      function renderScene(card) {
+        const stage = document.getElementById('stage');
+        stage.dataset.scene = card.kind;
+        if (card.kind === 'title') {
+          const match = card.text.match(/^(.*) \((\d{4})\)$/);
+          document.getElementById('title').textContent = match ? match[1] : card.text;
+          const year = document.getElementById('year');
+          year.hidden = !match;
+          year.textContent = match ? match[2] : '';
+          return;
+        }
+        if (card.kind === 'close') {
+          const lines = card.text.split('\n');
+          document.getElementById('permalink').textContent = lines[1] || '';
+          return;
+        }
+        const reveal = document.getElementById('reveal');
+        reveal.dataset.effect = card.effect;
+        reveal.dataset.unit = card.unit;
+        reveal.style.setProperty('--dur', card.duration + 'ms');
+        reveal.style.setProperty('--stagger', card.stagger + 'ms');
+        reveal.querySelector('.reveal__anim').innerHTML = card.html;
+        seek(card.playheadMs);
+        if (card.playheadMs + 1 >= card.entranceMs) {
+          for (const unit of reveal.querySelectorAll('.u')) {
+            unit.style.opacity = '1';
+            unit.style.filter = 'none';
+            unit.style.transform = 'none';
+          }
+        }
+      }
+
+      window.renderScene = renderScene;
+    </script>
+  </body>
+</html>

@@ -20,7 +20,7 @@ export const reviewFrontmatter = z.object({
     .min(1, 'is required')
     .superRefine((value, ctx) => {
       const words = value.split(/\s+/).length;
-      if (words >= SHORT_TAKE_WORD_LIMIT) {
+      if (words > SHORT_TAKE_WORD_LIMIT) {
         ctx.addIssue({
           code: 'custom',
           message: `must be fewer than ${SHORT_TAKE_WORD_LIMIT} words (it has ${words})`,

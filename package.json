@@ -14,6 +14,8 @@
     "test": "vitest run",
     "test:e2e": "node scripts/build-e2e.mjs && playwright test",
     "check:size": "node scripts/check-size.mjs",
+    "reel": "tsx scripts/reel.ts",
+    "reel:approve": "tsx scripts/reel-approve.ts",
     "astro": "astro"
   },
   "dependencies": {
@@ -25,6 +27,9 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "cross-env": "^10.1.0",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

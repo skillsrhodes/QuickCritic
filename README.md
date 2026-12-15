@@ -41,6 +41,25 @@ Rules the build enforces (it stops with a message naming the file and the proble
 - Blank lines start a new paragraph. Other Markdown (bold, links) is shown as plain text.
 
 Once the file is committed and pushed to `main`, the site rebuilds and the review goes live.
+Pushing does not post the review to Instagram.
+
+## Instagram Reels
+
+A review can be turned into a vertical Reel on your machine, watched, and then uploaded.
+
+```sh
+npm run reel -- the-thing-1982
+npm run reel:approve -- the-thing-1982
+```
+
+`npm run reel` writes `out/reels/<slug>.mp4` and prints that path. Drafts can be previewed. Nothing is uploaded.
+
+`npm run reel:approve` uploads that preview. It refuses a draft, a missing preview, and a preview made before the review was edited. Set these environment variables first:
+
+- `INSTAGRAM_ACCESS_TOKEN` — a long-lived token for your Instagram professional account
+- `INSTAGRAM_USER_ID` — that account's Instagram user id
+
+Optional `SITE_URL` and `BASE_PATH` match the site build and are used in the caption link. After a post succeeds, commit `src/content/instagram-posts.json` so the same review is not posted again. A push to `main` still only deploys the website; it does not post.
 
 ## Working locally
 
