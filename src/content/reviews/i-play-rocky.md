@@ -2,7 +2,7 @@
 title: I Play Rocky
 date: 2026-12-14
 short: Cool how they travelled in time to have Sly star
-# year: 1999
+year: 2026
 # effect: fade
 draft: false
 ---

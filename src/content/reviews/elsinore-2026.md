@@ -2,7 +2,7 @@
 title: Elsinore
 date: 2026-12-07
 short: Oh, my hopes were too high
-# year: 1999
+year: 2026
 # effect: fade
 draft: false
 ---
