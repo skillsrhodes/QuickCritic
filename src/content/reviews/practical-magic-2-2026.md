@@ -6,4 +6,4 @@ year: 2026
 # effect: fade
 draft: false
 ---
-We aren't making Ghandi here.
+We aren't making Gandhi here.

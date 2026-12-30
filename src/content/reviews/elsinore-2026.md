@@ -6,4 +6,4 @@ year: 2026
 # effect: fade
 draft: false
 ---
-I think this would have been better without Olivia Coleman and Andrew Scott, which seems sacrilegious.
+I think this would have been better without Olivia Colman and Andrew Scott, which seems sacrilegious.
