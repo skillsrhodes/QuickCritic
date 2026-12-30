@@ -15,8 +15,12 @@
   <body>
     <main id="stage" data-scene="title">
       <div class="title">
-        <h1 id="title"></h1>
+        <div class="marquee" id="marquee"><h1 id="title"></h1></div>
         <p class="year" id="year" hidden></p>
+      </div>
+      <div class="splash">
+        <p class="logo">QuickCritic</p>
+        <p class="tagline">Small Takes on the Big Screen</p>
       </div>
       <div class="take">
         <div id="reveal" class="reveal" data-effect="fade" data-unit="block">
@@ -55,6 +59,15 @@
         }
       }
 
+      /** Shrinks the sign to its longest line; a wrapped title would otherwise leave it full width. */
+      function fitMarquee(title) {
+        title.style.width = '';
+        const available = title.getBoundingClientRect().width;
+        const text = document.createRange();
+        text.selectNodeContents(title);
+        title.style.width = Math.min(available, Math.ceil(text.getBoundingClientRect().width) + 1) + 'px';
+      }
+
       let shownHtml = null;
 
       function renderScene(card) {
@@ -62,7 +75,10 @@
         stage.dataset.scene = card.kind;
         if (card.kind === 'title') {
           const match = card.text.match(/^(.*) \((\d{4})\)$/);
-          document.getElementById('title').textContent = match ? match[1] : card.text;
+          const title = document.getElementById('title');
+          title.textContent = match ? match[1] : card.text;
+          fitMarquee(title);
+          document.getElementById('marquee').dataset.bulbs = card.bulbs || 0;
           const year = document.getElementById('year');
           year.hidden = !match;
           year.textContent = match ? match[2] : '';

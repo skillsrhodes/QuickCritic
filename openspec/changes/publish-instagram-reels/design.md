@@ -33,7 +33,7 @@ A Node 26 script (type-stripping, so it can import `src/lib/reviews.ts`) builds 
 
 The timeline:
 
-- Title card, 2.5 seconds, including the year when present.
+- Title card, 2.5 seconds, including the year when present. The title sits in the site's "Now Showing" sign, whose bulbs swap color every 0.55 seconds. The title is cream. The QuickCritic name and the italic tagline sit small and gold near the bottom, so the title leads.
 - Short take entrance using the review's effect, then a hold of `max(2s, 0.4s × word count)`.
 - Longer take on one card, never split. It starts at 64px and shrinks until the whole take fits a 1300px-tall area. It plays the same effect, then holds `0.34s × word count`.
 - Closing card, 2.5 seconds, with the QuickCritic name and the absolute permalink.
@@ -95,7 +95,7 @@ Log the review slug and Instagram's error message. Never log the token. A missin
 ## Risks / Trade-offs
 
 - [Long-lived tokens expire, often around 60 days] → An auth error fails the approval, names the review, and does not mark it posted. The owner replaces `INSTAGRAM_ACCESS_TOKEN` and approves the same preview again.
-- [Frame capture of a long review is slow] → The owner renders one named review when they want to watch it. Holds are a single frame with a duration, so a 12-word hold is not 144 screenshots.
+- [Frame capture of a long review is slow] → The owner renders one named review when they want to watch it. Holds are a single frame with a duration (one per blink on the title card), so a 12-word hold is not 144 screenshots.
 - [Instagram's daily quota is 100 posts] → Approval checks `content_publishing_limit` and refuses when the quota is used. The review stays eligible.
 - [The posts file can fail to save after Instagram accepted the post] → The permalink scan on the next approval finds the existing caption and records that media id instead of posting again.
 - [Effect CSS is written for a scrolling article] → The reel stage is its own document. If a seek does not match the on-site motion, adjust the stage stylesheet in this change; do not change the on-site 3-second reveal to fit the Reel.

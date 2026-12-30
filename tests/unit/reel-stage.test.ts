@@ -37,6 +37,40 @@ describe('reel stage', () => {
     expect(published.some((file) => file.endsWith('.mp4'))).toBe(false);
   }, 180_000);
 
+  it('shows the lit title, logo, and tagline on the title card only, clear of a long title', async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+      await page.goto(pathToFileURL(resolve('src/reel/stage.html')).href);
+      await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+      const show = (kind: string, text: string) =>
+        page.evaluate((card) => {
+          (window as unknown as { renderScene: (value: unknown) => void }).renderScene(card);
+        }, { kind, text });
+
+      await show('title', 'The Only Living Pickpocket in New York and Friends (2026)');
+      const splash = page.locator('.splash');
+      expect(await splash.locator('.logo').textContent()).toBe('QuickCritic');
+      expect(await splash.locator('.tagline').textContent()).toBe('Small Takes on the Big Screen');
+      const marquee = page.locator('.marquee');
+      expect(await marquee.textContent()).toBe('The Only Living Pickpocket in New York and Friends');
+      const sign = (await marquee.boundingBox())!;
+      expect(sign.x).toBeGreaterThanOrEqual(88);
+      expect(sign.x + sign.width).toBeLessThanOrEqual(992);
+      const title = (await page.locator('.title').boundingBox())!;
+      const bottom = (await splash.boundingBox())!;
+      expect(title.y).toBeGreaterThanOrEqual(300);
+      expect(bottom.y).toBeGreaterThan(title.y + title.height);
+      expect(bottom.y + bottom.height).toBeLessThanOrEqual(1620);
+
+      await show('close', 'QuickCritic\nhttps://quick-critic.com/reviews/x/');
+      expect(await marquee.isVisible()).toBe(false);
+      expect(await splash.isVisible()).toBe(false);
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
+
   it('fits a 1000-character longer take on one card for every effect', async () => {
     const half = 'Wandering melodrama overwhelms everything. '.repeat(12).slice(0, 500).trim();
     const browser = await chromium.launch();

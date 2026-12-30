@@ -7,7 +7,7 @@ Turns one review's title, short take, and longer take into a single vertical Ree
 ## ADDED Requirements
 
 ### Requirement: One Reel per review
-Rendering a review SHALL produce one movie that plays, in order, the movie title, the short take, the longer take, and a closing card. The closing card SHALL name QuickCritic and show the review's permalink. When the review has a release year, the title portion SHALL include that year.
+Rendering a review SHALL produce one movie that plays, in order, the movie title, the short take, the longer take, and a closing card. The title card SHALL show the title inside the site's "Now Showing" sign with blinking bulbs, and SHALL also show the QuickCritic name in gold and the tagline "Small Takes on the Big Screen" in the site's tagline style, both smaller than the title and below it. The closing card SHALL name QuickCritic and show the review's permalink. When the review has a release year, the title portion SHALL include that year.
 
 #### Scenario: Review with a year
 - **WHEN** a review with a title, release year, short take, and longer take is rendered

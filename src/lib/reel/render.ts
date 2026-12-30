@@ -14,6 +14,9 @@ import { REEL_FPS, buildTimeline, takeParagraphs, type ReelScene, type ReelTimel
 const require = createRequire(import.meta.url);
 const ffmpegStatic = require('ffmpeg-static') as string | null;
 
+/** How long each bulb color stays lit on the title's sign, matching the site's "Now Showing" lights. */
+const BULB_MS = 550;
+
 const stagePath = resolve('src/reel/stage.html');
 
 export interface RenderedReel {
@@ -30,6 +33,8 @@ interface StageCard {
   duration?: number;
   stagger?: number;
   html?: string;
+  /** Which bulb color is lit on the title's sign. */
+  bulbs?: number;
   playheadMs: number;
   entranceMs: number;
 }
@@ -115,12 +120,16 @@ export async function renderReel(review: Review, outDir = 'out/reels'): Promise<
           frameFiles.push({ file, duration: 1 / REEL_FPS });
           index += 1;
         }
-        if (scene.holdFrames > 0) {
+        // A hold is one still, except on the title card, which needs a still per blink.
+        const blinkFrames = scene.kind === 'title' ? (BULB_MS * REEL_FPS) / 1000 : scene.holdFrames;
+        for (let blink = 0, from = 0; from < scene.holdFrames; blink += 1) {
+          const to = Math.min(scene.holdFrames, Math.round((blink + 1) * blinkFrames));
           const file = join(framesDir, `f${String(index).padStart(5, '0')}.png`);
-          await paint(page, { ...base, playheadMs: scene.entranceMs });
+          await paint(page, { ...base, bulbs: blink % 2, playheadMs: scene.entranceMs });
           await page.screenshot({ path: file, type: 'png' });
-          frameFiles.push({ file, duration: scene.holdFrames / REEL_FPS });
+          frameFiles.push({ file, duration: (to - from) / REEL_FPS });
           index += 1;
+          from = to;
         }
       }
     } finally {

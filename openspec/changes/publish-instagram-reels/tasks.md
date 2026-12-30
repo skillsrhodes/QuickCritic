@@ -28,6 +28,10 @@
 
 - [x] 5.1 Replace the 12-word passages with one card holding the whole longer take, entering within 3 seconds and sized to fit the frame; verify unit tests for a single card with every word, and a browser test that a 1000-character take fits for every effect
 
+## 6. Splash sign, logo, and tagline
+
+- [x] 6.1 Show the title in the site's blinking "Now Showing" sign, with a small gold QuickCritic name and tagline near the bottom of the title card; verify a browser test that they appear only there and clear a long title
+
 ## Workflow follow-up
 
 - Archive the change after the owner has reviewed the plan and the implementation is in place.
