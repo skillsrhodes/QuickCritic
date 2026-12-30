@@ -40,6 +40,23 @@
         }
       }
 
+      const LONG_MAX_PX = 64;
+      const LONG_MIN_PX = 24;
+      /** Keeps the text clear of Instagram's own controls at the top and bottom. */
+      const LONG_MAX_HEIGHT = 1300;
+
+      /** Largest type size at which the whole longer take fits on the card. */
+      function fitLongTake(reveal) {
+        let size = LONG_MAX_PX;
+        reveal.style.fontSize = size + 'px';
+        while (reveal.offsetHeight > LONG_MAX_HEIGHT && size > LONG_MIN_PX) {
+          size -= 1;
+          reveal.style.fontSize = size + 'px';
+        }
+      }
+
+      let shownHtml = null;
+
       function renderScene(card) {
         const stage = document.getElementById('stage');
         stage.dataset.scene = card.kind;
@@ -62,8 +79,15 @@
         reveal.style.setProperty('--dur', card.duration + 'ms');
         reveal.style.setProperty('--stagger', card.stagger + 'ms');
         reveal.querySelector('.reveal__anim').innerHTML = card.html;
+        if (card.html !== shownHtml) {
+          shownHtml = card.html;
+          reveal.style.fontSize = '';
+          if (card.kind === 'long') fitLongTake(reveal);
+        }
         seek(card.playheadMs);
-        if (card.playheadMs + 1 >= card.entranceMs) {
+        const finished = card.playheadMs + 1 >= card.entranceMs;
+        reveal.classList.toggle('is-finished', finished);
+        if (finished) {
           for (const unit of reveal.querySelectorAll('.u')) {
             unit.style.opacity = '1';
             unit.style.filter = 'none';

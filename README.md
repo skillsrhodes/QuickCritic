@@ -59,7 +59,7 @@ npm run reel:approve -- the-thing-1982
 - `INSTAGRAM_ACCESS_TOKEN` — a long-lived token for your Instagram professional account
 - `INSTAGRAM_USER_ID` — that account's Instagram user id
 
-Optional `SITE_URL` and `BASE_PATH` match the site build and are used in the caption link. After a post succeeds, commit `src/content/instagram-posts.json` so the same review is not posted again. A push to `main` still only deploys the website; it does not post.
+The closing card and the caption link to `https://quick-critic.com/reviews/<slug>/`. Set `SITE_URL` and `BASE_PATH` to link somewhere else. After a post succeeds, commit `src/content/instagram-posts.json` so the same review is not posted again. A push to `main` still only deploys the website; it does not post.
 
 ## Working locally
 

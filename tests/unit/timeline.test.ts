@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EFFECTS, defaultEffect } from '../../src/lib/effects';
 import { buildReveal } from '../../src/lib/reveal';
-import { buildTimeline, entranceMs, splitPassages } from '../../src/lib/reel/timeline';
+import { absoluteReviewUrl, buildTimeline, entranceMs } from '../../src/lib/reel/timeline';
 
 const site = 'https://reviews.example.com';
 const base = '/';
@@ -11,7 +11,17 @@ function wordsOf(text: string): string[] {
 }
 
 describe('reel timeline', () => {
-  it('orders a titled review as title, short take, passages, then the closing card', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('links to quick-critic.com unless the environment says otherwise', () => {
+    vi.stubEnv('SITE_URL', undefined);
+    vi.stubEnv('BASE_PATH', undefined);
+    expect(absoluteReviewUrl('elsinore-2026')).toBe('https://quick-critic.com/reviews/elsinore-2026/');
+  });
+
+  it('orders a titled review as title, short take, longer take, then the closing card', () => {
     const timeline = buildTimeline(
       {
         slug: 'the-thing-1982',
@@ -24,7 +34,7 @@ describe('reel timeline', () => {
       { site, base },
     );
 
-    expect(timeline.scenes.map((scene) => scene.kind)).toEqual(['title', 'short', 'passage', 'passage', 'close']);
+    expect(timeline.scenes.map((scene) => scene.kind)).toEqual(['title', 'short', 'long', 'close']);
     expect(timeline.scenes[0]?.text).toBe('The Thing (1982)');
     expect(timeline.scenes.at(-1)?.text).toContain('QuickCritic');
     expect(timeline.scenes.at(-1)?.text).toContain('https://reviews.example.com/reviews/the-thing-1982/');
@@ -44,10 +54,10 @@ describe('reel timeline', () => {
 
     expect(timeline.scenes[0]?.text).toBe('Elsinore');
     expect(timeline.scenes[0]?.text).not.toMatch(/\(\d{4}\)/);
-    expect(timeline.scenes.map((scene) => scene.kind)).toEqual(['title', 'short', 'passage', 'close']);
+    expect(timeline.scenes.map((scene) => scene.kind)).toEqual(['title', 'short', 'long', 'close']);
   });
 
-  it('keeps every word of a 1000-character longer take', () => {
+  it('shows every word of a 1000-character longer take on one card', () => {
     const words: string[] = [];
     let length = 0;
     let index = 0;
@@ -68,34 +78,39 @@ describe('reel timeline', () => {
     const text = words.join(' ');
     expect(text).toHaveLength(1000);
 
-    const passages = splitPassages(text);
-    expect(passages.flatMap(wordsOf)).toEqual(words);
-    for (const passage of passages) expect(wordsOf(passage).length).toBeLessThanOrEqual(12);
-
     const timeline = buildTimeline(
       { slug: 'long-take', title: 'Long', short: 'Still short', text, effect: 'fade' },
       { site, base },
     );
-    const shown = timeline.scenes.filter((scene) => scene.kind === 'passage').flatMap((scene) => wordsOf(scene.text));
-    expect(shown).toEqual(words);
+    const cards = timeline.scenes.filter((scene) => scene.kind === 'long');
+    expect(cards).toHaveLength(1);
+    expect(wordsOf(cards[0]!.text)).toEqual(words);
   });
 
-  it('uses a named effect and holds a 12-word passage for at least 4.8 seconds', () => {
-    const passage = 'one two three four five six seven eight nine ten eleven twelve';
+  it('uses a named effect and holds a 12-word longer take for 0.34 seconds per word', () => {
+    const text = 'one two three four five six seven eight nine ten eleven twelve';
     const timeline = buildTimeline(
-      { slug: 'typed', title: 'Typed', short: 'A short line', text: passage, effect: 'typewriter' },
+      { slug: 'typed', title: 'Typed', short: 'A short line', text, effect: 'typewriter' },
       { site, base },
     );
 
     expect(timeline.effect).toBe('typewriter');
-    const card = timeline.scenes.find((scene) => scene.kind === 'passage');
-    expect(card?.holdMs).toBeGreaterThanOrEqual(4800);
+    const card = timeline.scenes.find((scene) => scene.kind === 'long');
+    expect(card?.holdMs).toBe(4080);
     expect(card?.effect).toBe('typewriter');
 
-    const units = buildReveal([passage], 'typewriter', 'typed:passage:0').unitCount;
+  });
+
+  it('plays the short take at full stagger and brings the longer take in within 3 seconds', () => {
+    const timeline = buildTimeline(
+      { slug: 'typed', title: 'Typed', short: 'A short line', text: 'word '.repeat(200).trim(), effect: 'typewriter' },
+      { site, base },
+    );
+    const units = buildReveal(['A short line'], 'typewriter', 'typed').unitCount;
     const { duration, maxStagger } = EFFECTS.typewriter;
-    expect(card?.entranceMs).toBe(duration + maxStagger * (units - 1));
-    expect(entranceMs('typewriter', units)).toBe(card?.entranceMs);
+    expect(entranceMs('typewriter', units)).toBe(duration + maxStagger * (units - 1));
+    expect(timeline.scenes.find((scene) => scene.kind === 'short')?.entranceMs).toBe(entranceMs('typewriter', units));
+    expect(timeline.scenes.find((scene) => scene.kind === 'long')?.entranceMs).toBeLessThanOrEqual(3000);
   });
 
   it('holds the short take for at least 2 seconds', () => {

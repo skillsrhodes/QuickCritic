@@ -24,11 +24,20 @@ function letterStyle(letter: RevealLetter): string {
   return parts.join(';');
 }
 
-/** HTML for one card, using the effect's full stagger rather than the page's 3-second cap. */
-export function revealMarkup(text: string, effect: EffectName, seed: string): RevealMarkup {
-  const model = buildReveal([text], effect, seed);
+/**
+ * HTML for one card. Uses the effect's full stagger unless `capped`, which applies the
+ * page's 3-second limit.
+ */
+export function revealMarkup(
+  paragraphs: string[],
+  effect: EffectName,
+  seed: string,
+  { capped = false } = {},
+): RevealMarkup {
+  const model = buildReveal(paragraphs, effect, seed);
   const spec = EFFECTS[effect];
-  const stagger = model.unitCount > 1 ? spec.maxStagger : 0;
+  const fullStagger = model.unitCount > 1 ? spec.maxStagger : 0;
+  const stagger = capped ? model.timing.stagger : fullStagger;
   const html = model.paragraphs
     .map((paragraph) => {
       if (model.unit === 'block') {

@@ -79,9 +79,22 @@ body {
   line-height: 1.25;
 }
 
+.take .reveal__anim p {
+  margin: 0;
+}
+
+.take .reveal__anim p + p {
+  margin-top: 0.8em;
+}
+
 .take .reveal[data-effect='typewriter'] .reveal__anim {
-  font-family: var(--font-credit);
+  font-family: inherit;
   font-size: 1em;
+}
+
+/* The typewriter caret would otherwise stay lit for the whole hold. */
+.js .take .reveal.is-finished .u::after {
+  display: none;
 }
 
 #stage[data-scene='short'] .take .reveal {
@@ -90,7 +103,7 @@ body {
   line-height: 0.95;
 }
 
-#stage[data-scene='passage'] .take .reveal {
+#stage[data-scene='long'] .take .reveal {
   font-family: var(--font-credit);
   font-size: 64px;
   line-height: 1.35;
@@ -118,8 +131,8 @@ body {
 #stage[data-scene='title'] .close,
 #stage[data-scene='short'] .title,
 #stage[data-scene='short'] .close,
-#stage[data-scene='passage'] .title,
-#stage[data-scene='passage'] .close,
+#stage[data-scene='long'] .title,
+#stage[data-scene='long'] .close,
 #stage[data-scene='close'] .title,
 #stage[data-scene='close'] .take {
   display: none;

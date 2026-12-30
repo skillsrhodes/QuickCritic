@@ -9,7 +9,7 @@ import type { EffectName } from '../effects';
 import type { Review } from '../reviews';
 import { reviewFingerprint } from './fingerprint';
 import { revealMarkup } from './markup';
-import { REEL_FPS, buildTimeline, type ReelScene, type ReelTimeline } from './timeline';
+import { REEL_FPS, buildTimeline, takeParagraphs, type ReelScene, type ReelTimeline } from './timeline';
 
 const require = createRequire(import.meta.url);
 const ffmpegStatic = require('ffmpeg-static') as string | null;
@@ -58,8 +58,13 @@ function runProcess(command: string, args: string[]): Promise<void> {
 function cardsFor(timeline: ReelTimeline): Map<string, Omit<StageCard, 'playheadMs'>> {
   const cards = new Map<string, Omit<StageCard, 'playheadMs'>>();
   for (const scene of timeline.scenes) {
-    if (scene.kind === 'short' || scene.kind === 'passage') {
-      const markup = revealMarkup(scene.text, scene.effect!, `${scene.id}:${timeline.effect}`);
+    if (scene.kind === 'short' || scene.kind === 'long') {
+      const markup = revealMarkup(
+        takeParagraphs(scene.text),
+        scene.effect!,
+        `${scene.id}:${timeline.effect}`,
+        { capped: scene.kind === 'long' },
+      );
       cards.set(scene.id, {
         kind: scene.kind,
         text: scene.text,
@@ -95,7 +100,8 @@ export async function renderReel(review: Review, outDir = 'out/reels'): Promise<
         deviceScaleFactor: 1,
       });
       await page.goto(pathToFileURL(stagePath).href);
-      await page.evaluate(() => document.fonts.ready);
+      // Fonts load on first use, and the longer take is measured to size it, so load them all up front.
+      await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
       const prepared = cardsFor(timeline);
       const frameMs = 1000 / REEL_FPS;
       let index = 0;
@@ -143,6 +149,9 @@ export async function renderReel(review: Review, outDir = 'out/reels'): Promise<
       'lavfi',
       '-i',
       'anullsrc=r=48000:cl=stereo',
+      // The last image's duration is lost in the concat list, so repeat it until -t ends the movie.
+      '-vf',
+      `fps=${REEL_FPS},tpad=stop_mode=clone:stop=-1`,
       '-c:v',
       'libx264',
       '-pix_fmt',

@@ -1,7 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium } from '@playwright/test';
 import { describe, expect, it } from 'vitest';
+import { EFFECT_NAMES } from '../../src/lib/effects';
+import { revealMarkup } from '../../src/lib/reel/markup';
 
 function walk(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
@@ -32,4 +36,29 @@ describe('reel stage', () => {
     expect(published.some((file) => file.endsWith('stage.html'))).toBe(false);
     expect(published.some((file) => file.endsWith('.mp4'))).toBe(false);
   }, 180_000);
+
+  it('fits a 1000-character longer take on one card for every effect', async () => {
+    const half = 'Wandering melodrama overwhelms everything. '.repeat(12).slice(0, 500).trim();
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+      await page.goto(pathToFileURL(resolve('src/reel/stage.html')).href);
+      await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+      for (const effect of EFFECT_NAMES) {
+        const card = { kind: 'long', text: '', effect, ...revealMarkup([half, half], effect, 'fit', { capped: true }) };
+        const box = await page.evaluate((payload) => {
+          const render = (window as unknown as { renderScene: (value: unknown) => void }).renderScene;
+          render({ ...payload, playheadMs: 3000, entranceMs: 3000 });
+          const reveal = document.getElementById('reveal')!;
+          const { top, bottom } = reveal.getBoundingClientRect();
+          return { top, bottom, overflow: reveal.scrollWidth - reveal.clientWidth };
+        }, card);
+        expect(box.top, effect).toBeGreaterThanOrEqual(300);
+        expect(box.bottom, effect).toBeLessThanOrEqual(1620);
+        expect(box.overflow, effect).toBeLessThanOrEqual(0);
+      }
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
 });

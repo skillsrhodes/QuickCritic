@@ -35,10 +35,10 @@ The timeline:
 
 - Title card, 2.5 seconds, including the year when present.
 - Short take entrance using the review's effect, then a hold of `max(2s, 0.4s × word count)`.
-- Longer take split into passages of at most 12 words, breaking on sentence boundaries when a sentence ends inside the window. A sentence longer than 12 words breaks at 12. Each passage plays the same effect, then holds `0.4s × word count`.
+- Longer take on one card, never split. It starts at 64px and shrinks until the whole take fits a 1300px-tall area. It plays the same effect, then holds `0.34s × word count`.
 - Closing card, 2.5 seconds, with the QuickCritic name and the absolute permalink.
 
-Entrance length comes from the effect's own duration and stagger in `EFFECTS`, applied to that card's unit count, and is not passed through `revealTiming`'s 3-second budget.
+Entrance length comes from the effect's own duration and stagger in `EFFECTS`, applied to that card's unit count. The short take is not passed through `revealTiming`'s 3-second budget; the longer take is, because a 1000-character take at full stagger would need most of a minute to appear.
 
 **Alternatives:** Remotion would reimplement every effect in React. Recording the live review page in real time would keep the article layout and the 3-second reveal, and the duration would vary by machine. Frame capture from a seekable stage keeps the CSS and makes duration a function of the timeline.
 
@@ -86,7 +86,7 @@ Log the review slug and Instagram's error message. Never log the token. A missin
 
 ### 6. Tests
 
-- Unit-test passage splits, hold times (a 12-word passage holds at least 4.8 seconds; the short take holds at least 2 seconds), caption assembly, and the 2200-character refusal.
+- Unit-test the single longer-take card, hold times (a 12-word longer take holds at least 4.08 seconds; the short take holds at least 2 seconds), caption assembly, and the 2200-character refusal.
 - Unit-test approval: missing preview, stale fingerprint, draft, already posted, and a matching preview of an older review.
 - Render one short fixture and assert with ffprobe and the file atoms: 1080×1920, H.264, AAC, duration equal to the timeline, `ftyp` followed by `moov`. Assert the fingerprint file matches that review and that the render made no network call.
 - Test approval against a fake `fetch`: missing token, `ERROR` status, quota exhausted, and a confirmed approval that writes only the media id.

@@ -1,12 +1,12 @@
 import { buildReveal } from '../reveal';
-import { EFFECTS, defaultEffect, type EffectName } from '../effects';
+import { EFFECTS, defaultEffect, revealTiming, type EffectName } from '../effects';
 
 export const REEL_FPS = 30;
 const TITLE_MS = 2500;
 const CLOSE_MS = 2500;
 const SHORT_HOLD_MIN_MS = 2000;
-const MS_PER_WORD = 400;
-const PASSAGE_WORD_LIMIT = 12;
+const SHORT_MS_PER_WORD = 400;
+const LONG_MS_PER_WORD = 340;
 
 export interface ReelReviewInput {
   slug: string;
@@ -17,7 +17,7 @@ export interface ReelReviewInput {
   effect?: EffectName;
 }
 
-export type ReelSceneKind = 'title' | 'short' | 'passage' | 'close';
+export type ReelSceneKind = 'title' | 'short' | 'long' | 'close';
 
 export interface ReelScene {
   id: string;
@@ -42,26 +42,18 @@ export interface ReelTimeline {
 }
 
 export function absoluteReviewUrl(slug: string, site?: string, base?: string): string {
-  const origin = (site ?? process.env.SITE_URL ?? 'https://skillsrhodes.github.io').replace(/\/$/, '');
-  const prefix = base ?? process.env.BASE_PATH ?? '/QuickCritic/';
+  const origin = (site ?? process.env.SITE_URL ?? 'https://quick-critic.com').replace(/\/$/, '');
+  const prefix = base ?? process.env.BASE_PATH ?? '/';
   const normalized = prefix.endsWith('/') ? prefix : `${prefix}/`;
   return `${origin}${normalized}reviews/${slug}/`;
 }
 
-/** Packs the longer take into passages of at most 12 words, breaking at a sentence end. */
-export function splitPassages(text: string): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const passages: string[][] = [];
-  let current: string[] = [];
-  for (const word of words) {
-    current.push(word);
-    if (current.length >= PASSAGE_WORD_LIMIT || /[.!?]["')\]]*$/.test(word)) {
-      passages.push(current);
-      current = [];
-    }
-  }
-  if (current.length) passages.push(current);
-  return passages.map((words) => words.join(' '));
+/** Paragraphs of a take, which are joined by blank lines in `Review.text`. */
+export function takeParagraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
 }
 
 export function msToFrames(ms: number): number {
@@ -115,22 +107,15 @@ export function buildTimeline(
 
   const shortUnits = buildReveal([review.short], effect, review.slug).unitCount;
   scenes.push(
-    scene('short', 'short', review.short, effect, entranceMs(effect, shortUnits), Math.max(SHORT_HOLD_MIN_MS, wordCount(review.short) * MS_PER_WORD)),
+    scene('short', 'short', review.short, effect, entranceMs(effect, shortUnits), Math.max(SHORT_HOLD_MIN_MS, wordCount(review.short) * SHORT_MS_PER_WORD)),
   );
 
-  splitPassages(review.text).forEach((passage, index) => {
-    const units = buildReveal([passage], effect, `${review.slug}:passage:${index}`).unitCount;
-    scenes.push(
-      scene(
-        `passage-${index}`,
-        'passage',
-        passage,
-        effect,
-        entranceMs(effect, units),
-        wordCount(passage) * MS_PER_WORD,
-      ),
-    );
-  });
+  // The whole longer take shares one card, so its entrance keeps the site's 3-second limit:
+  // typed at full stagger, a 1000-character review would take most of a minute to appear.
+  const longUnits = buildReveal(takeParagraphs(review.text), effect, review.slug).unitCount;
+  scenes.push(
+    scene('long', 'long', review.text, effect, revealTiming(effect, longUnits).total, wordCount(review.text) * LONG_MS_PER_WORD),
+  );
 
   scenes.push(scene('close', 'close', `QuickCritic\n${permalink}`, undefined, 0, CLOSE_MS));
 

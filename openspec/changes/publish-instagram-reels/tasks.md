@@ -24,6 +24,10 @@
 
 - [x] 4.1 Run `npm test` and `npm run build` and confirm the existing page-weight check still passes with no `.mp4` files under `dist/`
 
+## 5. Longer take on one card
+
+- [x] 5.1 Replace the 12-word passages with one card holding the whole longer take, entering within 3 seconds and sized to fit the frame; verify unit tests for a single card with every word, and a browser test that a 1000-character take fits for every effect
+
 ## Workflow follow-up
 
 - Archive the change after the owner has reviewed the plan and the implementation is in place.

@@ -57,7 +57,7 @@ describe('local reel render', () => {
       }),
     ) as {
       format: { duration: string };
-      streams: Array<{ codec_name: string; codec_type: string; width?: number; height?: number; r_frame_rate?: string }>;
+      streams: Array<{ codec_name: string; codec_type: string; width?: number; height?: number; r_frame_rate?: string; duration?: string }>;
     };
     const duration = Number(probe.format.duration);
     expect(duration).toBeGreaterThanOrEqual(3);
@@ -66,6 +66,8 @@ describe('local reel render', () => {
     const video = probe.streams.find((stream) => stream.codec_type === 'video');
     const audio = probe.streams.find((stream) => stream.codec_type === 'audio');
     expect(video).toMatchObject({ codec_name: 'h264', width: 1080, height: 1920, r_frame_rate: '30/1' });
+    // The closing card is the last thing on screen, so the picture must run as long as the timeline.
+    expect(Math.abs(Number(video?.duration) - rendered.timeline.durationMs / 1000)).toBeLessThan(0.1);
     expect(audio?.codec_name).toBe('aac');
   }, 180_000);
 });

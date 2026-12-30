@@ -24,6 +24,17 @@ The movie SHALL show every word of the short take and every word of the longer t
 - **WHEN** a review whose longer take is 1000 characters is rendered
 - **THEN** every word of that longer take appears in the movie
 
+### Requirement: Longer take on one card
+The whole longer take SHALL be shown together on a single card, keeping its paragraph breaks. It MUST NOT be split across cards. The type SHALL shrink as needed so the whole take fits inside the frame.
+
+#### Scenario: Several sentences
+- **WHEN** a review whose longer take has several sentences is rendered
+- **THEN** all of those sentences are visible together on one card
+
+#### Scenario: Longest take fits
+- **WHEN** a review whose longer take is 1000 characters is rendered
+- **THEN** the whole take is visible inside the frame at once
+
 ### Requirement: Vertical frame
 The movie SHALL be a 9:16 picture, 1080 pixels wide and 1920 pixels tall, at 30 frames per second.
 
@@ -32,15 +43,15 @@ The movie SHALL be a 9:16 picture, 1080 pixels wide and 1920 pixels tall, at 30 
 - **THEN** the picture is 1080 by 1920 pixels at 30 frames per second
 
 ### Requirement: Reading pace
-After the short take has finished entering, it SHALL stay fully visible for at least 2 seconds. After each passage of the longer take has finished entering, that passage SHALL stay fully visible for at least 0.4 seconds per word. The site's 3-second on-page reveal limit MUST NOT shorten the Reel.
+After the short take has finished entering, it SHALL stay fully visible for at least 2 seconds. The longer take SHALL finish entering within 3 seconds, and SHALL then stay fully visible for at least 0.34 seconds per word. The site's 3-second on-page reveal limit MUST NOT shorten the short take's entrance or either hold.
 
 #### Scenario: Short take hold
 - **WHEN** the short take has finished entering
 - **THEN** it remains fully visible for at least 2 seconds before the movie moves on
 
 #### Scenario: Longer take hold
-- **WHEN** a longer-take passage of 12 words has finished entering
-- **THEN** that passage remains fully visible for at least 4.8 seconds before the movie moves on
+- **WHEN** a longer take of 12 words has finished entering
+- **THEN** it remains fully visible for at least 4.08 seconds before the movie moves on
 
 ### Requirement: Site visual language
 The movie SHALL use the site's dark background, cream text, and gold, pink, and teal accents, the site's display typeface for the title and short take, and the site's credit typeface for the longer take. The short take and the longer take SHALL enter with the review's reveal effect. When the review names no effect, the movie SHALL use the same default effect the site assigns from that review's slug.
