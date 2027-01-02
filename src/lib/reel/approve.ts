@@ -29,6 +29,7 @@ export interface ApproveOptions {
   userId?: string;
   fetch?: typeof fetch;
   now?: Date;
+  pollIntervalMs?: number;
   log?: (message: string) => void;
   load?: (directory: string, slug: string) => Review;
 }
@@ -38,7 +39,7 @@ export interface ApproveOutcome {
   message: string;
 }
 
-function readSidecar(file: string): PreviewSidecar | null {
+export function readSidecar(file: string): PreviewSidecar | null {
   if (!existsSync(file)) return null;
   const parsed = JSON.parse(readFileSync(file, 'utf8')) as Partial<PreviewSidecar>;
   if (!parsed.fingerprint || !parsed.slug) return null;
@@ -81,7 +82,7 @@ export async function runApprove(options: ApproveOptions): Promise<ApproveOutcom
     permalink,
     fetch: options.fetch,
     log: options.log,
-    pollIntervalMs: 0,
+    pollIntervalMs: options.pollIntervalMs ?? 0,
   });
   if (!result.ok) return { code: 1, message: result.error };
 

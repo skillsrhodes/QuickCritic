@@ -16,6 +16,7 @@
     "check:size": "node scripts/check-size.mjs",
     "reel": "tsx scripts/reel.ts",
     "reel:approve": "tsx scripts/reel-approve.ts",
+    "reel:schedule:check": "tsx scripts/reel-schedule.ts --check",
     "astro": "astro"
   },
   "dependencies": {

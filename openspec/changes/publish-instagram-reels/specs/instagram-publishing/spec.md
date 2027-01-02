@@ -43,6 +43,17 @@ A push to the default branch, a pull request, and the website deploy MUST NOT po
 - **WHEN** a pull request adds a non-draft review
 - **THEN** no Reel is sent to Instagram
 
+### Requirement: Scheduled approval
+The owner MAY approve a list of previews in advance, each with a local posting time, by turning on scheduled posting on their own machine. A scheduled post SHALL be subject to every check that applies to a single approval. Each scheduled run SHALL post at most one Reel.
+
+#### Scenario: Several posts are overdue
+- **WHEN** scheduled posting runs after several posting times have passed
+- **THEN** one Reel is posted and the others wait for later runs
+
+#### Scenario: Scheduled review edited after its preview
+- **WHEN** a scheduled review was edited after its preview was generated
+- **THEN** that review is not posted and the next due review is posted instead
+
 ### Requirement: Drafts are never posted
 A review marked as a draft MUST NOT be posted to Instagram, including when the owner approves it. A draft MAY still be rendered as a local preview.
 

@@ -61,6 +61,23 @@ npm run reel:approve -- the-thing-1982
 
 The closing card and the caption link to `https://quick-critic.com/reviews/<slug>/`. Set `SITE_URL` and `BASE_PATH` to link somewhere else. After a post succeeds, commit `src/content/instagram-posts.json` so the same review is not posted again. A push to `main` still only deploys the website; it does not post.
 
+### Posting on a schedule (Windows)
+
+`src/content/instagram-schedule.json` lists which review posts when, in local time. Edit it to change
+the order or times. Put `INSTAGRAM_ACCESS_TOKEN=...` and `INSTAGRAM_USER_ID=...` in a `.env` file in
+this folder (gitignored), then:
+
+```powershell
+npm run reel:schedule:check                                                    # lists the schedule and problems; never posts
+powershell -ExecutionPolicy Bypass -File scripts/reel-schedule-task.ps1 on     # start posting
+powershell -ExecutionPolicy Bypass -File scripts/reel-schedule-task.ps1 off    # stop posting
+```
+
+Turning it on approves every preview on the schedule. Windows then checks hourly from 9:00 to 21:00 and
+posts at most one due Reel each time, so missed posts catch up an hour apart. The computer must be on
+or asleep, and you must be signed in. Drafts, already posted reviews, and reviews edited since their
+preview are skipped. Results are in `out/reel-schedule.log`. Commit `instagram-posts.json` now and then.
+
 ## Working locally
 
 You need Node.js 26 (see `.nvmrc`).

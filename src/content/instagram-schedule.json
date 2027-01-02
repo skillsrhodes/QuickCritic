@@ -1,0 +1,30 @@
+{
+  "schedule": [
+    { "at": "2026-12-31T12:00", "slug": "the-debut-2026" },
+    { "at": "2026-12-31T19:00", "slug": "werwulf-2026" },
+    { "at": "2027-01-01T12:00", "slug": "avengers-doomsday-2026" },
+    { "at": "2027-01-01T19:00", "slug": "dune-3-2026" },
+    { "at": "2027-01-02T12:00", "slug": "i-play-rocky" },
+    { "at": "2027-01-02T19:00", "slug": "elsinore-2026" },
+    { "at": "2027-01-03T12:00", "slug": "behemoth" },
+    { "at": "2027-01-03T19:00", "slug": "hunger-games-sunrise" },
+    { "at": "2027-01-04T12:00", "slug": "victorian-psycho-2026" },
+    { "at": "2027-01-04T19:00", "slug": "godzilla-minus-zero-2026" },
+    { "at": "2027-01-05T12:00", "slug": "the-only-living-pickpocket-in-new-york-2026" },
+    { "at": "2027-01-05T19:00", "slug": "clayface-2026" },
+    { "at": "2027-01-06T12:00", "slug": "wicker-2026" },
+    { "at": "2027-01-06T19:00", "slug": "a-talent-for-murder-2026" },
+    { "at": "2027-01-07T12:00", "slug": "wildwood-2026" },
+    { "at": "2027-01-07T19:00", "slug": "klara-and-the-sun-2026" },
+    { "at": "2027-01-08T12:00", "slug": "digger-2026" },
+    { "at": "2027-01-08T19:00", "slug": "the-influencer-project-2026" },
+    { "at": "2027-01-09T12:00", "slug": "primetime-2026" },
+    { "at": "2027-01-09T19:00", "slug": "resident-evil-2026" },
+    { "at": "2027-01-10T12:00", "slug": "practical-magic-2-2026" },
+    { "at": "2027-01-10T19:00", "slug": "the-weight-2026" },
+    { "at": "2027-01-11T12:00", "slug": "onslaught-2026" },
+    { "at": "2027-01-11T19:00", "slug": "by-any-means-2026" },
+    { "at": "2027-01-12T12:00", "slug": "buddy-2026" },
+    { "at": "2027-01-12T19:00", "slug": "the-dog-stars-2026" }
+  ]
+}
